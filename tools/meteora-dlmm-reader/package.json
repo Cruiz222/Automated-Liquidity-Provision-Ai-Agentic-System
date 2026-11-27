@@ -5,7 +5,8 @@
   "scripts": {
     "read-bins": "tsx src/read-bins.ts",
     "build": "tsc --noEmit",
-    "test": "tsx --test test/*.test.ts"
+    "test": "tsx --test test/*.test.ts",
+    "quote-swap": "tsx src/quote-swap.ts"
   },
   "dependencies": {
     "@meteora-ag/dlmm": "1.9.14",
