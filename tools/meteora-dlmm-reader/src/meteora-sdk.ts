@@ -10,23 +10,29 @@ type MeteoraBin = {
   supply?: unknown;
 };
 
+type SwapQuoteResult = {
+  consumedInAmount: unknown;
+  outAmount: unknown;
+  fee: unknown;
+  protocolFee: unknown;
+  minOutAmount: unknown;
+  priceImpact: unknown;
+  binArraysPubkey: unknown[];
+  endPrice: unknown;
+  feeOnInput: boolean;
+};
+
 type MeteoraPool = {
   pubkey: PublicKey;
   tokenX: {
     publicKey: PublicKey;
-    mint: {
-      decimals: number;
-    };
+    mint: { decimals: number };
   };
   tokenY: {
     publicKey: PublicKey;
-    mint: {
-      decimals: number;
-    };
+    mint: { decimals: number };
   };
-  lbPair: {
-    binStep: number;
-  };
+  lbPair: { binStep: number };
   getBinsAroundActiveBin(
     left: number,
     right: number,
@@ -34,6 +40,18 @@ type MeteoraPool = {
     activeBin: number;
     bins: MeteoraBin[];
   }>;
+  getBinArrayForSwap(
+    swapForY: boolean,
+    count?: number,
+  ): Promise<unknown[]>;
+  swapQuote(
+    inAmount: unknown,
+    swapForY: boolean,
+    allowedSlippage: unknown,
+    binArrays: unknown[],
+    isPartialFill?: boolean,
+    maxExtraBinArrays?: number,
+  ): SwapQuoteResult;
 };
 
 type MeteoraSdkRuntime = {
@@ -45,7 +63,6 @@ type MeteoraSdkRuntime = {
 };
 
 const require = createRequire(import.meta.url);
-
 const sdkRuntime: unknown = require("@meteora-ag/dlmm");
 
 function loadSdk(): MeteoraSdkRuntime {
@@ -53,15 +70,22 @@ function loadSdk(): MeteoraSdkRuntime {
     throw new Error("Meteora SDK CommonJS export is not a constructor");
   }
 
-  const runtime = sdkRuntime as unknown as {
-    create?: unknown;
-  };
+  const runtime = sdkRuntime as unknown as { create?: unknown };
 
   if (typeof runtime.create !== "function") {
     throw new Error("Meteora SDK is missing its static create() method");
   }
 
   return sdkRuntime as unknown as MeteoraSdkRuntime;
+}
+
+export function createBN(value: string): unknown {
+  const BNConstructor = require("bn.js") as new (
+    value: string,
+    base?: number,
+  ) => unknown;
+
+  return new BNConstructor(value, 10);
 }
 
 export const DLMM = loadSdk();
